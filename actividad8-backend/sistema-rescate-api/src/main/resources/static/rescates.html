@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casos de Rescate Animal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Registro de Casos de Rescate Animal</h1>
+        <p>Consulta de animales rescatados.</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="reportar.html">Reportar animal</a>
+        <a href="rescates.html">Ver rescates</a>
+    </nav>
+
+    <main>
+        <section>
+            <h2>Listado de animales rescatados</h2>
+
+            <table>
+                <caption>Registro de casos de rescate animal</caption>
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Nombre provisional</th>
+                        <th>Categoría</th>
+                        <th>Urgencia</th>
+                        <th>Estado del caso</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaRescates">
+    <tr>
+        <td colspan="5">Cargando rescates...</td>
+    </tr>
+</tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        <p>Sistema de Control de Rescate y Adopción Animal</p>
+    </footer>
+<script>
+    async function cargarRescates() {
+        const tabla = document.getElementById("tablaRescates");
+
+        try {
+            const respuesta = await fetch("/rescates");
+
+            if (!respuesta.ok) {
+                throw new Error("No se pudieron cargar los rescates.");
+            }
+
+            const rescates = await respuesta.json();
+            tabla.replaceChildren();
+
+            if (rescates.length === 0) {
+                const fila = tabla.insertRow();
+                const celda = fila.insertCell();
+                celda.colSpan = 5;
+                celda.textContent = "No hay rescates registrados.";
+                return;
+            }
+
+            rescates.forEach((rescate, indice) => {
+                const fila = tabla.insertRow();
+
+                [
+                    indice + 1,
+                    rescate.titulo,
+                    rescate.categoria,
+                    rescate.urgencia,
+                    rescate.estado
+                ].forEach(valor => {
+                    const celda = fila.insertCell();
+                    celda.textContent = valor || "";
+                });
+            });
+
+        } catch (error) {
+            tabla.replaceChildren();
+            const fila = tabla.insertRow();
+            const celda = fila.insertCell();
+            celda.colSpan = 5;
+            celda.textContent = error.message;
+        }
+    }
+
+    cargarRescates();
+</script>
+</body>
+</html>
